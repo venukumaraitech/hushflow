@@ -1,0 +1,63 @@
+{
+  "name": "hushflow",
+  "productName": "HushFlow",
+  "version": "1.1.0",
+  "description": "Voice dictation for Windows. Hold a key, speak, release — clean text pastes at your cursor.",
+  "main": "main.js",
+  "author": "HushFlow",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64",
+    "dist:store": "electron-builder --win appx --x64"
+  },
+  "build": {
+    "appId": "app.hushflow.dictation",
+    "productName": "HushFlow",
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "tray.png",
+      "package.json"
+    ],
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "appx"
+      ],
+      "icon": "build/icon.ico",
+      "publisherName": "HushFlow"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "runAfterFinish": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "copyright": "Copyright © 2026 HushFlow",
+    "appx": {
+      "identityName": "REPLACE_WITH_PARTNER_CENTER_IDENTITY",
+      "publisher": "CN=REPLACE_WITH_PARTNER_CENTER_PUBLISHER_ID",
+      "publisherDisplayName": "HushFlow",
+      "displayName": "HushFlow",
+      "applicationId": "HushFlow",
+      "backgroundColor": "#05080f",
+      "languages": [
+        "en-US"
+      ],
+      "capabilities": [
+        "runFullTrust",
+        "microphone"
+      ]
+    }
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  }
+}
