@@ -1,0 +1,11 @@
+import sharp from 'sharp'; import pngToIco from 'png-to-ico'; import fs from 'fs'
+const svg = fs.readFileSync('../build/logo.svg')
+const png = s => sharp(svg).resize(s, s).png().toBuffer()
+fs.writeFileSync('../build/icon.png', await png(512))
+fs.writeFileSync('public/logo.png', await png(256))
+fs.writeFileSync('../tray.png', await png(32))
+const sizes=[16,24,32,48,64,128,256]; fs.writeFileSync('../build/icon.ico', await pngToIco(await Promise.all(sizes.map(png))))
+fs.mkdirSync('../build/appx',{recursive:true})
+for (const [n,w,h] of [['StoreLogo',50,50],['Square44x44Logo',44,44],['Square150x150Logo',150,150],['Square310x310Logo',310,310]]) fs.writeFileSync(`../build/appx/${n}.png`, await png(w))
+fs.writeFileSync('../build/appx/Wide310x150Logo.png', await sharp({create:{width:310,height:150,channels:4,background:'#0f4d3a'}}).composite([{input:await png(110),gravity:'centre'}]).png().toBuffer())
+console.log('icons ok')
