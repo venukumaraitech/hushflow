@@ -41,18 +41,14 @@
     },
     "copyright": "Copyright © 2026 HushFlow",
     "appx": {
-      "identityName": "REPLACE_WITH_PARTNER_CENTER_IDENTITY",
-      "publisher": "CN=REPLACE_WITH_PARTNER_CENTER_PUBLISHER_ID",
+      "identityName": "HushFlow.HushFlow",
+      "publisher": "CN=HushFlow",
       "publisherDisplayName": "HushFlow",
       "displayName": "HushFlow",
       "applicationId": "HushFlow",
       "backgroundColor": "#05080f",
       "languages": [
         "en-US"
-      ],
-      "capabilities": [
-        "runFullTrust",
-        "microphone"
       ]
     }
   },
