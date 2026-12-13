@@ -5,24 +5,24 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>HushFlow Dictation</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm, exact desktop utility — a tool that disappears into your workflow.
    IDEA: a studio talkback console: one big push-to-talk key, a level meter, a log tape.
    PICTURE: the yellow talk key with a live waveform strip across the console.
-   COLOUR and TYPE: white, black ink, concrete planes, safety yellow only on the talk key; Space Grotesk.
+   COLOUR and TYPE: white, black ink, concrete planes, safety yellow only on the talk key; Inter.
    LAYOUT: sidebar of sections, console on top of Home, stats ruled in one row, log below. */
-:root{color-scheme:dark;--bg:#080b0e;--ink:#f1f7fa;--mute:#8ea4b2;--plane:#0e141a;--line:#1d2c38;--y:#00a8e8;--red:#67e8f9;--card:#111820}
+:root{color-scheme:dark;--bg:#0d1512;--ink:#f3f1e9;--mute:#97a89f;--plane:#121d18;--line:#22342b;--y:#2fb383;--red:#e58a5f;--card:#15211c}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Space Grotesk",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{margin:0;line-height:1.1;text-wrap:balance;font-weight:600}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,"Segoe UI Variable",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.1;text-wrap:balance;font-weight:500;font-family:"EB Garamond",Georgia,serif;letter-spacing:-.01em}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 14px}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 input,select,textarea{font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:9px 12px;width:100%}
 .mute{color:var(--mute)}.small{font-size:14px}
-input[type=checkbox]{accent-color:#00a8e8}
+input[type=checkbox]{accent-color:#2fb383}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -32,13 +32,13 @@ input[type=checkbox]{accent-color:#00a8e8}
 .side{background:var(--plane);padding:22px 14px;display:flex;flex-direction:column;gap:4px;app-region:drag}
 .side *{app-region:no-drag}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;padding:4px 10px 18px}
-.brand i{width:26px;height:26px;border-radius:8px;background:var(--y);display:grid;place-items:center}
-.brand i::after{content:"";width:10px;height:10px;border-radius:50%;background:#080b0e}
+.brand i{width:28px;height:28px;border-radius:8px;background:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImJnIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMTc2MTRhIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMGEzNTI4Ii8+PC9saW5lYXJHcmFkaWVudD48cmFkaWFsR3JhZGllbnQgaWQ9ImhsIiBjeD0iLjMiIGN5PSIuMTUiIHI9Ii44Ij48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmYiIHN0b3Atb3BhY2l0eT0iLjE4Ii8+PHN0b3Agb2Zmc2V0PSIuNiIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwIi8+PC9yYWRpYWxHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIHJ4PSIxMTgiIGZpbGw9InVybCgjYmcpIi8+PHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIHJ4PSIxMTgiIGZpbGw9InVybCgjaGwpIi8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjZmM2VhIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS13aWR0aD0iNDQiPjxwYXRoIGQ9Ik0xNTAgMTM2djI0MCIvPjxwYXRoIGQ9Ik0zNjIgMTM2djI0MCIvPjxwYXRoIGQ9Ik0xNTAgMjU2QzE4NiAyNTYgMTk2IDIwMCAyMjMgMjAwUzI2MiAzMTIgMjg5IDMxMiAzMjYgMjU2IDM2MiAyNTYiIHN0cm9rZT0iI2JmZTZjZiIvPjwvZz48L3N2Zz4=) center/cover}
+
 .nav button{display:block;width:100%;text-align:left;border:0;background:none;font-weight:500}
-.nav button[aria-current=true]{background:#0c2638;color:var(--y);font-weight:600}
+.nav button[aria-current=true]{background:#0f2a20;color:var(--y);font-weight:600}
 .side .foot{margin-top:auto;padding:10px;font-size:13px}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mute);margin-right:6px}
-.dot.on{background:#00a8e8;box-shadow:0 0 8px #00a8e8}
+.dot.on{background:#2fb383;box-shadow:0 0 8px #2fb383}
 main{padding:clamp(20px,3vw,40px);max-width:1040px;width:100%}
 .view{display:none}.view.on{display:block}
 .banner{border:1px solid var(--ink);border-radius:12px;padding:14px 16px;margin-bottom:20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
@@ -64,20 +64,20 @@ main{padding:clamp(20px,3vw,40px);max-width:1040px;width:100%}
 <div id="banner"></div>
 
 <style>
-.console{background:radial-gradient(120% 140% at 0% 0%,#0b3248 0%,#091620 55%,#080b0e 100%);border:1px solid #16455e;color:#f1f7fa;border-radius:20px;padding:clamp(20px,3vw,34px);display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(18px,3vw,34px);align-items:center}
-.talk{width:clamp(120px,16vw,168px);aspect-ratio:1;border-radius:50%;border:0;background:var(--y);color:#fff;display:grid;place-items:center;box-shadow:0 0 0 10px rgba(0,168,232,.18),inset 0 -8px 0 rgba(0,0,0,.18);transition:transform .15s}
+.console{background:radial-gradient(120% 140% at 0% 0%,#0e3829 0%,#0b1813 55%,#0d1512 100%);border:1px solid #174a37;color:#f3f1e9;border-radius:20px;padding:clamp(20px,3vw,34px);display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(18px,3vw,34px);align-items:center}
+.talk{width:clamp(120px,16vw,168px);aspect-ratio:1;border-radius:50%;border:0;background:var(--y);color:#fff;display:grid;place-items:center;box-shadow:0 0 0 10px rgba(47,179,131,.18),inset 0 -8px 0 rgba(0,0,0,.18);transition:transform .15s}
 .talk:active{transform:scale(.97)}
 .talk svg{width:42%;height:42%}
-.talk.rec{background:#fff;color:#00a8e8;box-shadow:0 0 0 10px rgba(0,168,232,.35);animation:pulse 1.4s infinite}
+.talk.rec{background:#fff;color:#2fb383;box-shadow:0 0 0 10px rgba(47,179,131,.35);animation:pulse 1.4s infinite}
 .talk.busy{opacity:.7}
-@keyframes pulse{50%{box-shadow:0 0 0 18px rgba(0,168,232,.12)}}
+@keyframes pulse{50%{box-shadow:0 0 0 18px rgba(47,179,131,.12)}}
 .cons-r{display:grid;gap:14px}
 .state{font-size:clamp(24px,3vw,34px);font-weight:600;line-height:1.1}
 .wave{height:64px;position:relative}.wave canvas{position:absolute;inset:0;width:100%;height:100%}
-.live{min-height:48px;color:#cde3ee;font-size:17px}
+.live{min-height:48px;color:#dbeee3;font-size:17px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
-.chip{min-height:34px;border-radius:99px;border:1px solid #224a62;background:none;color:#f1f7fa;font-size:14px}
-.chip[aria-pressed=true]{background:#00a8e8;color:#fff;border-color:#00a8e8}
+.chip{min-height:34px;border-radius:99px;border:1px solid #22533f;background:none;color:#f3f1e9;font-size:14px}
+.chip[aria-pressed=true]{background:#2fb383;color:#fff;border-color:#2fb383}
 .usage{margin:22px 0 0;display:grid;gap:10px}
 .ur{display:grid;grid-template-columns:110px minmax(0,1fr) minmax(0,190px);gap:12px;align-items:center;font-size:13px}
 .ur span{color:var(--mute)}.ur em{font-style:normal;text-align:right}
@@ -338,7 +338,7 @@ function draw(){const W=cv.clientWidth,H=cv.clientHeight,dpr=devicePixelRatio||1
  const n=Math.max(16,Math.floor(W/7));let data=null;if(an){data=new Uint8Array(an.fftSize);an.getByteTimeDomainData(data)}
  for(let i=0;i<n;i++){let v=.04;if(data){let s=0;const a=Math.floor(i*data.length/n),z=Math.floor((i+1)*data.length/n);for(let j=a;j<z;j++)s=Math.max(s,Math.abs(data[j]-128)/128);v=Math.max(.04,Math.min(1,s*2.4))}
   else if(phase==='rec'){v=.12+.35*Math.abs(Math.sin(Date.now()/180+i*.6))}else if(phase==='busy'){v=.08+.1*Math.abs(Math.sin(Date.now()/300-i*.3))}
-  const h=v*H;g.fillStyle=phase==='rec'?'#00a8e8':phase==='busy'?'#67e8f9':'#2d4a5c';g.fillRect(i*7,(H-h)/2,4,h)}
+  const h=v*H;g.fillStyle=phase==='rec'?'#2fb383':phase==='busy'?'#8fdcbc':'#2d4c3d';g.fillRect(i*7,(H-h)/2,4,h)}
  if(phase!=='idle')raf=requestAnimationFrame(draw)}
 new ResizeObserver(()=>{if(phase==='idle')draw()}).observe(cv);
 
