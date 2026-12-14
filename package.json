@@ -1,7 +1,7 @@
 {
   "name": "hushflow",
   "productName": "HushFlow",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Voice dictation for Windows. Hold a key, speak, release — clean text pastes at your cursor.",
   "main": "main.js",
   "author": "HushFlow",
@@ -38,7 +38,9 @@
       "runAfterFinish": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "artifactName": "HushFlow-Setup.${ext}"
+      "artifactName": "HushFlow-Setup.${ext}",
+      "include": "build/installer.nsh",
+      "uninstallDisplayName": "HushFlow"
     },
     "copyright": "Copyright © 2026 HushFlow",
     "appx": {
