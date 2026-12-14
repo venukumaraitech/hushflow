@@ -136,7 +136,7 @@ main{padding:clamp(20px,3vw,40px);max-width:1040px;width:100%}
 <h1>Updates</h1>
 <div class="ucard"><div class="urow"><div><small>Installed version</small><b id="uVer">…</b></div><span class="ulogo brand"><i></i></span></div>
 <div class="ustat"><b id="uState">HushFlow keeps itself up to date.</b><span id="uSub">New versions download and install by themselves. Nothing to do.</span><div class="ubar" id="uBar" hidden><i id="uFill"></i></div></div>
-<div class="uact"><button id="uCheck">Check for updates</button><button id="uInstall" class="primary" hidden>Restart and update</button><a href="#" id="uNotes">What’s new</a></div></div>
+<div class="uact"><button id="uCheck">Check for updates</button><button id="uInstall" class="primary" hidden>Restart and update</button><button id="uRestart">Restart HushFlow</button><a href="#" id="uNotes">What’s new</a></div></div>
 </section>
 <section class="view" id="v-features">
   <div class="head"><h1>Guide</h1><p class="mute small" style="margin:0">Everything HushFlow can do.</p></div>
@@ -941,6 +941,7 @@ textarea{resize:none!important}
 const ver=$('uVer'),stt=$('uState'),sub=$('uSub'),chk=$('uCheck'),ins=$('uInstall'),bar=$('uBar'),fill=$('uFill'),dot=document.querySelector('#nav [data-v=updates] .ndot');
 const box=$('upd'),t=$('updT'),s=$('updS'),b=$('updB');
 const set=(a,c,p)=>{stt.textContent=a;sub.textContent=c||'';bar.hidden=p==null;if(p!=null)fill.style.width=p+'%'};
+const rs=$('uRestart');rs.onclick=()=>{if(H&&H.restart){rs.disabled=true;rs.textContent='Restarting…';H.restart()}else location.reload()};document.addEventListener('keydown',e=>{if(e.ctrlKey&&e.shiftKey&&e.code==='KeyR'){e.preventDefault();rs.click()}});
 if(!H){ver.textContent='—';set('Updates work in the installed app.');chk.disabled=true;return}
 H.version&&H.version().then(v=>{ver.textContent=v}).catch(()=>{});
 if(!u){set('Updated by the Microsoft Store.','Store installs get updates automatically.');chk.hidden=true;return}
