@@ -8,6 +8,7 @@ ipc.on('proc', (_, id, ch, v) => {
   if (ch === 'exit') handlers.delete(id);
 });
 window.hushflow = {
+  uninstall: () => inv('app.uninstall'),
   update: {
     on: f => ipc.on('update', (_, s, v) => f(s, v)),
     check: () => inv('update.check'),
