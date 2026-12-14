@@ -135,7 +135,7 @@ main{padding:clamp(20px,3vw,40px);max-width:1040px;width:100%}
 <section class="view" id="v-updates">
 <h1>Updates</h1>
 <div class="ucard"><div class="urow"><div><small>Installed version</small><b id="uVer">…</b></div><span class="ulogo brand"><i></i></span></div>
-<div class="ustat"><b id="uState">HushFlow keeps itself up to date.</b><span id="uSub">New versions download in the background and install when you’re not dictating.</span><div class="ubar" id="uBar" hidden><i id="uFill"></i></div></div>
+<div class="ustat"><b id="uState">HushFlow keeps itself up to date.</b><span id="uSub">New versions download and install by themselves. Nothing to do.</span><div class="ubar" id="uBar" hidden><i id="uFill"></i></div></div>
 <div class="uact"><button id="uCheck">Check for updates</button><button id="uInstall" class="primary" hidden>Restart and update</button><a href="#" id="uNotes">What’s new</a></div></div>
 </section>
 <section class="view" id="v-features">
@@ -944,7 +944,7 @@ const set=(a,c,p)=>{stt.textContent=a;sub.textContent=c||'';bar.hidden=p==null;i
 if(!H){ver.textContent='—';set('Updates work in the installed app.');chk.disabled=true;return}
 H.version&&H.version().then(v=>{ver.textContent=v}).catch(()=>{});
 if(!u){set('Updated by the Microsoft Store.','Store installs get updates automatically.');chk.hidden=true;return}
-const ready=v=>{set('Version '+v+' is ready','It installs by itself the next time HushFlow is closed to the tray. Or install it now.');ins.hidden=false;chk.hidden=true;dot.hidden=false;box.hidden=false;t.textContent='Update ready';s.textContent='Version '+v;b.hidden=false};
+const ready=v=>{set('Installing version '+v+'…','HushFlow restarts by itself in a moment. If you’re dictating, it waits until you finish.');ins.hidden=false;chk.hidden=true;dot.hidden=false;box.hidden=false;t.textContent='Update ready';s.textContent='Version '+v;b.hidden=false};
 $('uNotes').onclick=e=>{e.preventDefault();const L='https://github.com/venukumaraitech/hushflow/releases';H?H.childProcess.exec('start "" '+L):window.open(L)};
 b.onclick=ins.onclick=()=>{ins.disabled=true;ins.textContent='Restarting…';u.install()};
 chk.onclick=()=>{chk.disabled=true;set('Checking for updates…');u.check().finally(()=>{chk.disabled=false})};
