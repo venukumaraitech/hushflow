@@ -184,9 +184,9 @@ function Features() {
     ['AI auto-edits', 'Filler words, repeats and false starts disappear. Lists become lists. Your voice stays yours.', 'big'],
     ['Personal dictionary', 'Teach it names, brands and jargon once — it spells them right forever.'],
     ['Snippets', 'Say “my booking link” and paste the full text. Your shortcuts, spoken.'],
-    ['Command mode', 'Select text and say “make this friendlier”. It’s rewritten in place.'],
-    ['100+ languages', 'English, Hindi, Telugu, Spanish and many more — switch any time.'],
-    ['Hands-free', 'Say your wake word and dictate long emails while you walk around the room.', 'big'],
+    ['Command Mode', 'Select text, hold your key and say “Hey HushFlow, make this friendlier”. It’s rewritten in place.'],
+    ['Backtrack & smart lists', 'Say “no wait” and only the correction stays. Say “first, second” and get a numbered list.'],
+    ['Hands-free', 'Double-tap the talk key to lock recording on, then dictate long emails while you walk around the room.', 'big'],
   ]
   return (
     <section id="features" className="features">
