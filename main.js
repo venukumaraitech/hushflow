@@ -9,7 +9,7 @@ app.on('second-instance', show);
 
 app.whenReady().then(() => {
   win = new BrowserWindow({
-    width: 1040, height: 720, minWidth: 380, minHeight: 560, title: 'HushFlow', autoHideMenuBar: true,
+    width: 1040, height: 720, minWidth: 380, minHeight: 560, title: 'HushFlow', autoHideMenuBar: true, backgroundColor: '#faf9f6', titleBarStyle: 'hidden', titleBarOverlay: { color: '#faf9f6', symbolColor: '#1d1c1a', height: 36 },
     icon: path.join(__dirname, 'tray.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: false, nodeIntegration: false, sandbox: false }
   });
