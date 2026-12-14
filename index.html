@@ -218,7 +218,7 @@ code{font-size:13px;background:var(--plane);padding:2px 6px;border-radius:6px;ov
       <option value="groq">Groq Cloud (fastest)</option>
       <option value="local">Local Whisper (offline)</option>
     </select></label>
-    <label class="f">Groq API key<small>Free at console.groq.com. Stored only on this PC.</small><input id="groqKey" type="password" autocomplete="off" placeholder="gsk_…"></label>
+    <label class="f">Groq API key<small>Free at <a href="#" id="groqLink">console.groq.com</a>. Stored only on this PC.</small><div class="keywrap"><div class="keyrow"><div class="keyin"><input id="groqKey" type="password" autocomplete="off" spellcheck="false" placeholder="gsk_…"><button type="button" id="keyEye" class="eye" aria-label="Show key" title="Show key"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div><button type="button" id="keySave" class="primary">Save</button></div><span class="keymsg" id="keyMsg" role="status"></span></div></label>
     <label class="f" style="grid-column:1/-1">Local command<small>Any command that prints the transcript. <code>{file}</code> is replaced by the recording (16 kHz WAV).</small><input id="localCmd"></label>
     <label class="f">Language<select id="lang"><option value="en">English</option><option value="es">Spanish</option><option value="fr">French</option><option value="de">German</option><option value="pt">Portuguese</option><option value="ko">Korean</option><option value="ja">Japanese</option><option value="zh">Chinese</option><option value="auto">Auto-detect</option></select></label>
     <h2>Behaviour</h2>
@@ -249,6 +249,7 @@ code{font-size:13px;background:var(--plane);padding:2px 6px;border-radius:6px;ov
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+window.HF={get st(){return st},save:()=>save(),status:()=>status()};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MODE_IC={"clean":"<path d=\"M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z\"/>","email":"<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"m3 7 9 6 9-6\"/>","chat":"<path d=\"M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z\"/>","prompt":"<path d=\"m7 8-4 4 4 4M17 8l4 4-4 4M14 4l-4 16\"/>","notes":"<path d=\"M9 6h11M9 12h11M9 18h11\"/><circle cx=\"4.5\" cy=\"6\" r=\"1\"/><circle cx=\"4.5\" cy=\"12\" r=\"1\"/><circle cx=\"4.5\" cy=\"18\" r=\"1\"/>","custom":"<path d=\"M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6\"/>","raw":"<path d=\"M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z\"/><path d=\"M19 11a7 7 0 0 1-14 0M12 18v3\"/>"};
 const MODES=[
@@ -359,7 +360,8 @@ Write-Output 'recording'
 [void][M.W]::mciSendString('close r',$null,0,[IntPtr]::Zero)
 Write-Output 'saved'
 `;
-const LOG=[];function log(m){LOG.unshift(new Date().toLocaleTimeString()+'  '+String(m).trim());LOG.length=Math.min(LOG.length,40);const d=$('#dbg');if(d)d.textContent=LOG.join('\n')}
+const LOG=[];function nice(e){const m=String(e&&e.message||e);if(/invalid_api_key|Invalid API Key|401/.test(m))return "Your Groq key isn’t valid. Paste a new one in Settings and press Save.";if(/rate_limit|429/.test(m))return "You’ve hit Groq’s free limit for now. Try again in a few minutes.";if(/ENOTFOUND|ECONNREFUSED|ETIMEDOUT|network|fetch failed/i.test(m))return "Couldn’t reach Groq. Check your internet connection.";return "Something went wrong. Please try again."}
+function log(m){LOG.unshift(new Date().toLocaleTimeString()+'  '+String(m).trim());LOG.length=Math.min(LOG.length,40);const d=$('#dbg');if(d)d.textContent=LOG.join('\n')}
 const HOLD_PS=`param([string]$Keys,[string]$Out,[string]$Flag,[string]$Mic,[string]$Lock)
 $cs=@'
 using System; using System.Collections.Generic; using System.Diagnostics; using System.Runtime.InteropServices; using System.Threading; using System.Windows.Forms;
@@ -600,7 +602,7 @@ async function holdProcess(out){phase='busy';ui();const t1=performance.now();
   const raw=await transcribe({path:out,secs});log('heard in '+Math.round(performance.now()-t1)+' ms: '+raw);
   if(!raw){phase='idle';ui();toast('Heard nothing. Check your microphone.');return}
   await finish(raw,secs,t1)}
- catch(e){console.error(e);phase='idle';ui();toast('Something went wrong: '+(e.message||e))}}
+ catch(e){console.error(e);phase='idle';ui();log(String(e&&e.message||e));toast(nice(e))}}
 async function nativeMic(){const sp=dir+'/rec.ps1',out=wp(dir+'/native.wav');await D.fs.writeFile(sp,PS1,'utf8');try{await D.fs.rm(out,{force:true})}catch{}
  const p=D.childProcess.spawn('powershell',['-NoProfile','-ExecutionPolicy','Bypass','-File',wp(sp),'-Out',out]);
  let err='',seen='';p.stderr.on('data',c=>err+=c);p.stdout.on('data',c=>seen+=c);
@@ -640,7 +642,7 @@ async function stop(){phase='busy';ui();
  try{const w=await rec.stop();rec=null;const secs=w.secs;if(secs<.4){phase='idle';ui();toast('Too short — hold on a moment longer.');return}setState('Transcribing…');const raw=await transcribe(w);
   if(!raw){phase='idle';ui();toast('Heard nothing. Check your microphone.');return}
   await finish(raw,secs)}
- catch(e){console.error(e);phase='idle';ui();toast('Something went wrong: '+(e.message||e))}}
+ catch(e){console.error(e);phase='idle';ui();log(String(e&&e.message||e));toast(nice(e))}}
 
 /* ---------- processing ---------- */
 const FILL=/\b(um+|uh+|erm|uhm|you know|i mean|sort of|kind of)\b[,.]?\s*/gi;
@@ -866,6 +868,27 @@ textarea{resize:vertical;max-width:100%;line-height:1.5}
 .custom-card label.f{grid-template-columns:1fr!important;row-gap:4px}
 .custom-card label.f>*{grid-column:1!important;grid-row:auto!important}
 .custom-card textarea{width:100%;min-height:84px;max-height:240px;margin-top:8px;font-size:14px;padding:10px 12px}
+
+.keyrow{display:flex;gap:8px;align-items:center;width:100%}
+.keyin{position:relative;flex:1;min-width:0}
+.keyin input{width:100%;padding-right:38px;font-family:"Cascadia Code",Consolas,monospace;font-size:13px}
+.eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);min-height:28px;width:30px;padding:0;border:0;background:none;box-shadow:none;color:var(--mute);display:grid;place-items:center}
+.eye:hover,.eye.on{color:var(--ink);background:var(--plane)}
+button.primary{background:var(--ink);color:#fff;border-color:var(--ink);flex:none}
+button.primary:hover{background:#000}
+button.primary:disabled{opacity:.6}
+.keywrap{display:grid;gap:6px;width:100%}
+.keymsg{font-size:12px;color:var(--mute)}
+.keymsg:empty{display:none}
+.keymsg.ok{color:#15803d}.keymsg.bad{color:#b42318}.keymsg.warn{color:#b45309}
+.set label.f small a{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+.set label.f:has(.keyrow){grid-template-columns:minmax(0,1fr) minmax(260px,360px)}
+
+.talk:hover{background:#000;color:#faf9f6;border-color:transparent}
+.talk.rec,.talk.rec:hover{background:var(--acc);color:#fff}
+.chip:hover{background:none}
+.chip[aria-pressed=true]:hover{background:var(--card)}
+.mode:hover{background:var(--card)}
 </style>
 <div class="titlebar"></div>
 <style id="dd-css">
@@ -889,6 +912,23 @@ textarea{resize:vertical;max-width:100%;line-height:1.5}
 <script>(()=>{const u=window.hushflow&&window.hushflow.update;if(!u)return;const box=document.getElementById('upd'),t=document.getElementById('updT'),s=document.getElementById('updS'),b=document.getElementById('updB');b.onclick=()=>u.install();u.on((st,v)=>{if(st==='progress'){box.hidden=false;t.textContent='Downloading update';s.textContent=v+'%';b.hidden=true}else if(st==='ready'){box.hidden=false;t.textContent='Update ready';s.textContent='Version '+v+' installs on restart.';b.hidden=false}})})();</script>
 <style>.danger{color:#b42318}.danger:hover{border-color:#f1c4bd;background:#fef3f2}</style>
 <script>(()=>{const b=document.getElementById('uninst');if(!b)return;if(!(window.hushflow&&window.hushflow.uninstall)){b.hidden=true;return}b.onclick=()=>{if(confirm('Uninstall HushFlow from this PC? You can choose to keep your history and settings in the next step.'))window.hushflow.uninstall()}})();</script>
+<script>(()=>{const inp=document.getElementById('groqKey'),btn=document.getElementById('keySave'),msg=document.getElementById('keyMsg'),eye=document.getElementById('keyEye'),lnk=document.getElementById('groqLink');if(!inp||!btn)return;
+const show=(t,k)=>{msg.textContent=t;msg.className='keymsg '+(k||'')};
+const KEYS='https://console.groq.com/keys';const persist=v=>{const H=window.HF;if(!H)return;H.st.cfg.groqKey=v;try{H.save()}catch(_){}try{H.status()}catch(_){}};
+if(lnk)lnk.onclick=e=>{e.preventDefault();if(window.hushflow)window.hushflow.childProcess.exec('start "" '+KEYS);else window.open(KEYS)};
+eye.onclick=e=>{e.preventDefault();const v=inp.type==='password';inp.type=v?'text':'password';eye.classList.toggle('on',v);eye.setAttribute('aria-label',v?'Hide key':'Show key')};
+inp.addEventListener('input',()=>show(''));
+inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();btn.click()}});
+btn.onclick=async e=>{e.preventDefault();const k=inp.value.trim();inp.value=k;
+ if(!k){persist('');show('Key removed.');return}
+ if(!/^[A-Za-z0-9_-]{20,}$/.test(k)){show('That doesn’t look like a Groq key. It should start with gsk_.','bad');return}
+ persist(k);
+ if(!window.hushflow){show('Saved ✓','ok');return}
+ btn.disabled=true;btn.textContent='Checking…';show('Saved. Checking the key with Groq…');
+ try{const r=await window.hushflow.childProcess.exec('curl -s -o NUL -w "%{http_code}" -H "Authorization: Bearer '+k+'" https://api.groq.com/openai/v1/models',{timeout:15000});const c=(r.stdout||'').trim();
+  if(c==='200')show('Saved. Key works ✓','ok');else if(c==='401'||c==='403')show('Saved, but Groq rejected this key. Check it and try again.','bad');else show('Saved. Couldn’t reach Groq to check it. Are you offline?','warn')}
+ catch(_){show('Saved ✓','ok')}
+ btn.disabled=false;btn.textContent='Save'};})();</script>
 <script id="dd-js">
 (()=>{const chev='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
 check='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
