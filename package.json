@@ -37,16 +37,17 @@
       "perMachine": false,
       "runAfterFinish": true,
       "createDesktopShortcut": true,
-      "createStartMenuShortcut": true
+      "createStartMenuShortcut": true,
+      "artifactName": "HushFlow-Setup.${ext}"
     },
     "copyright": "Copyright © 2026 HushFlow",
     "appx": {
       "identityName": "HushFlow.HushFlow",
       "publisher": "CN=HushFlow",
       "publisherDisplayName": "HushFlow",
-      "displayName": "HushFlow",
+      "displayName": "HushFlow: AI Voice Typing",
       "applicationId": "HushFlow",
-      "backgroundColor": "#05080f",
+      "backgroundColor": "#1d1c1a",
       "languages": [
         "en-US"
       ]
