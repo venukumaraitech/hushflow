@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Tray, Menu, ipcMain, shell, nativeImage } = require('electron');
+const { app, BrowserWindow, Tray, Menu, ipcMain, shell, nativeImage, Notification } = require('electron');
 const path = require('path'), fs = require('fs'), os = require('os'), cp = require('child_process');
 if (!app.requestSingleInstanceLock()) { app.quit(); return; }
 let win, tray, quitting = false;
@@ -18,12 +18,40 @@ app.whenReady().then(() => {
   win.on('close', e => { if (!quitting) { e.preventDefault(); win.hide(); } });
   tray = new Tray(nativeImage.createFromPath(path.join(__dirname, 'tray.png')));
   tray.setToolTip('HushFlow — hold your talk key to dictate');
+  tray.on('click', show);
+  setupUpdates();
+});
+
+// Auto-update from GitHub Releases. Store (MSIX) installs are updated by the Store instead.
+let updateReady = false;
+function trayMenu() {
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: 'Open HushFlow', click: show },
+    ...(updateReady ? [{ label: 'Restart to update', click: () => { quitting = true; require('electron-updater').autoUpdater.quitAndInstall(); } }] : []),
+    { type: 'separator' },
     { label: 'Quit', click: () => { quitting = true; app.quit(); } }
   ]));
-  tray.on('click', show);
-});
+}
+function setupUpdates() {
+  trayMenu();
+  if (!app.isPackaged || process.windowsStore) return;
+  const { autoUpdater } = require('electron-updater');
+  autoUpdater.autoDownload = true;
+  autoUpdater.autoInstallOnAppQuit = true;
+  const send = (s, v) => { if (win && !win.isDestroyed()) win.webContents.send('update', s, v); };
+  autoUpdater.on('update-available', i => send('available', i.version));
+  autoUpdater.on('download-progress', p => send('progress', Math.round(p.percent)));
+  autoUpdater.on('update-downloaded', i => {
+    updateReady = true; trayMenu(); send('ready', i.version);
+    if (Notification.isSupported()) { const n = new Notification({ title: 'HushFlow update ready', body: 'Version ' + i.version + ' installs when you restart HushFlow.' }); n.on('click', show); n.show(); }
+  });
+  autoUpdater.on('error', e => send('error', String(e && e.message || e)));
+  const check = () => autoUpdater.checkForUpdates().catch(() => {});
+  setTimeout(check, 10000);
+  setInterval(check, 4 * 60 * 60 * 1000);
+  ipcMain.handle('update.check', () => check().then(() => true));
+  ipcMain.handle('update.install', () => { quitting = true; autoUpdater.quitAndInstall(); });
+}
 
 app.on('before-quit', () => { quitting = true; for (const p of procs.values()) { try { p.kill(); } catch {} } });
 app.on('window-all-closed', () => {});
