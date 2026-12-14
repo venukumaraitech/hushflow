@@ -247,7 +247,6 @@ code{font-size:13px;background:var(--plane);padding:2px 6px;border-radius:6px;ov
     <h2>Windows tools</h2>
     <div class="btnrow"><button id="openDir">Open HushFlow folder</button><button id="micRef">Refresh microphones</button><button id="testPaste">Test paste in 3s</button><button id="uninst" class="danger">Uninstall HushFlow…</button></div>
     <p class="mute small" style="grid-column:1/-1" id="dirLbl"></p>
-    <h2>Diagnostics</h2><pre id="dbg" class="mute small" style="grid-column:1/-1;white-space:pre-wrap;margin:0">Nothing logged yet.</pre>
   </div>
 </section>
 </main>
@@ -675,6 +674,10 @@ function voiceCmds(s){let enter=false;
  s=s.replace(/[\s,.]*\b(press|hit)\s+enter\b[\s.!]*$/i,()=>{enter=true;return ''});
  s=s.replace(/[\s,.]*\bnew\s+paragraph\b[\s,.]*/gi,' [[NP]] ').replace(/[\s,.]*\b(new\s+line|next\s+line)\b[\s,.]*/gi,' [[NL]] ');
  return {s:s.trim(),enter}}
+const LINK_SRC='(?:(?:https?:\\/\\/|www\\.)[^\\s]+|[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+|(?:[\\w-]+\\.)+(?:com|in|io|ai|org|net|co|dev|app|me|so|xyz|gg|tv|ly|edu|gov|us|uk|info|biz|link|site|page|tech|store)(?:\\/[^\\s]*)?)';
+function fixLinks(s){const one=new RegExp('^'+LINK_SRC+'$','i');
+ s=s.replace(new RegExp('\\b'+LINK_SRC,'gi'),m=>{const t=m.match(/[.,!?;:)"']+$/);let tail='';if(t){tail=t[0];m=m.slice(0,-tail.length)}if(!one.test(m))return m+tail;const p=(m.match(/^https?:\/\//i)||[''])[0],r=m.slice(p.length),i=r.search(/[\/?#]/);return p.toLowerCase()+(i<0?r.toLowerCase():r.slice(0,i).toLowerCase()+r.slice(i))+tail});
+ return s.replace(/(\S+)\.(\s*)$/,(m,w,sp)=>one.test(w)?w+sp:m)}
 function fixTokens(s){return s.replace(/\s*\[\[NP\]\]\s*/g,'\n\n').replace(/\s*\[\[NL\]\]\s*/g,'\n').replace(/(\n)([a-z])/g,(m,a,b)=>a+b.toUpperCase()).trim()}
 async function finish(raw,secs,t1){const c=st.cfg;let out;const tf=performance.now();let enter=false,trail='';
  const wk=new RegExp('^\\s*(hey|ok|okay)[,]?\\s+'+c.wake.replace(/[^\w]/g,'')+'[,.!]?\\s*','i');
@@ -685,7 +688,7 @@ async function finish(raw,secs,t1){const c=st.cfg;let out;const tf=performance.n
   if(c.mode==='raw'||!c.aiClean||(c.mode==='clean'&&words(s)<7&&!NEEDAI.test(s)))out=c.mode==='raw'?s:basic(s);
   else{setState('Polishing…');const instr=c.mode==='custom'?c.custom:m.p;const terms=st.dict.map(d=>d.to).join(', ');
    out=await ai(`${instr}\nSpell these terms exactly: ${terms||'(none)'}.\nKeep any URLs or snippet text exactly as written. ${SMART}\nReturn ONLY the final text with no preamble, quotes or explanation.\nDictated text:\n"""${s}"""`,c.mode==='email'||c.mode==='custom');
-   if(out==null)out=basic(s);out=applyDict(out)}out=fixTokens(out)+trail}
+   if(out==null)out=basic(s);out=applyDict(out)}out=fixLinks(fixTokens(out))+trail}
  const h={t:Date.now(),raw,out,words:words(out),rw:words(raw),secs,mode:c.mode};st.hist.unshift(h);st.hist=st.hist.slice(0,500);if(c.engine==='groq'){(st.use=st.use||[]).push({t:h.t,secs});st.use.sort((a,b)=>a.t-b.t)}save();renderRecent();
  if(c.autoPaste&&D?.fs){setState('Pasting…');const tp=performance.now();const ok=await paste(out);if(ok&&enter&&watcher){try{await watcher.stdin.write('K:enter\n')}catch{}}log('cleanup '+Math.round(tp-tf)+' ms, paste '+Math.round(performance.now()-tp)+' ms'+(t1?', total '+Math.round(performance.now()-t1)+' ms':''));if(c.notify&&ok)new Notification('HushFlow',{body:'Pasted '+h.words+' words'})}
  phase='idle';ui();$('#live').textContent=out}
@@ -871,7 +874,7 @@ main{margin:0 auto;width:100%;max-width:900px}
 .fc{padding:16px 18px;box-shadow:none}
 .fc h3 b{font-variant-numeric:tabular-nums}
 
-textarea{resize:vertical;max-width:100%;line-height:1.5}
+textarea{resize:none;max-width:100%;line-height:1.5;overflow-y:hidden}
 .custom-card label.f{grid-template-columns:1fr!important;row-gap:4px}
 .custom-card label.f>*{grid-column:1!important;grid-row:auto!important}
 .custom-card textarea{width:100%;min-height:84px;max-height:240px;margin-top:8px;font-size:14px;padding:10px 12px}
@@ -905,6 +908,9 @@ button.primary:disabled{opacity:.6}
 .ubar{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:6px}.ubar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}.ubar[hidden]{display:none}
 .uact{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.uact a{margin-left:auto;font-size:13px;color:var(--ink)}
 @media(max-width:720px){.side{position:static;height:auto}}
+
+#dirLbl{display:none}
+textarea{resize:none!important}
 </style>
 <div class="titlebar"></div>
 <style id="dd-css">
@@ -963,6 +969,7 @@ btn.onclick=async e=>{e.preventDefault();const k=inp.value.trim();inp.value=k;
   if(c==='200')show('Saved. Key works ✓','ok');else if(c==='401'||c==='403')show('Saved, but Groq rejected this key. Check it and try again.','bad');else show('Saved. Couldn’t reach Groq to check it. Are you offline?','warn')}
  catch(_){show('Saved ✓','ok')}
  btn.disabled=false;btn.textContent='Save'};})();</script>
+<script>(()=>{const fit=t=>{t.style.height='auto';t.style.height=Math.min(t.scrollHeight+2,260)+'px';t.style.overflowY=t.scrollHeight>258?'auto':'hidden'};document.addEventListener('input',e=>{if(e.target.tagName==='TEXTAREA')fit(e.target)});const all=()=>document.querySelectorAll('textarea').forEach(t=>{if(t.offsetParent)fit(t)});new MutationObserver(all).observe(document.body,{attributes:true,subtree:true,attributeFilter:['class','hidden']});setTimeout(all,300)})();</script>
 <script id="dd-js">
 (()=>{const chev='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
 check='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
