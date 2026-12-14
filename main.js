@@ -28,12 +28,15 @@ function trayMenu() {
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: 'Open HushFlow', click: show },
     ...(updateReady ? [{ label: 'Restart to update', click: () => installNow() }] : []),
+    { label: 'Restart HushFlow', click: restartApp },
     { type: 'separator' },
     { label: 'Quit', click: () => { quitting = true; app.quit(); } }
   ]));
 }
 // Install a downloaded update silently and reopen HushFlow, but never mid-dictation.
 let installNow = () => {};
+const restartApp = () => { quitting = true; app.relaunch(); app.exit(0); };
+ipcMain.handle('app.restart', () => restartApp());
 ipcMain.handle('app.version', () => app.getVersion());
 function setupUpdates() {
   trayMenu();
