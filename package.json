@@ -1,7 +1,7 @@
 {
   "name": "hushflow",
   "productName": "HushFlow",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "Voice dictation for Windows. Hold a key, speak, release — clean text pastes at your cursor.",
   "main": "main.js",
   "author": "HushFlow",
