@@ -132,7 +132,7 @@ main{padding:clamp(20px,3vw,40px);max-width:1040px;width:100%}
 @media(max-width:600px){.entry{grid-template-columns:1fr}}
 </style>
 <section class="view" id="v-features">
-  <div class="head"><h1>Guide</h1><p class="mute small" style="margin:0">Everything HushFlow can do, and how to use it. Hold your talk key to try any of these.</p></div>
+  <div class="head"><h1>Guide</h1><p class="mute small" style="margin:0">Everything HushFlow can do.</p></div>
   <style>
   .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-top:6px}
   .fc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
@@ -172,10 +172,11 @@ label.f{display:grid;gap:6px;margin:16px 0;font-weight:500}
 label.f small{font-weight:400;color:var(--mute);font-size:14px}
 </style>
 <section class="view" id="v-style">
-  <div class="head"><h1>Style</h1><p class="mute small" style="margin:0">How HushFlow rewrites what you say before it pastes.</p></div>
+  <div class="head"><h1>Style</h1></div>
+  <div class="set wake-card"><label class="f">Wake phrase<small>Say “Hey <span id="wakeEx">HushFlow</span>, …” to give a command.</small><input id="wake"></label></div>
+  <h2 class="sec">Writing style</h2>
   <div class="modes" id="modes"></div>
-  <label class="f">Custom style instructions<small>Used when the Custom style is picked.</small><textarea id="customTxt" rows="4"></textarea></label>
-  <label class="f">Wake phrase name<small>Start with “Hey <span id="wakeEx">HushFlow</span>, …” to give a command instead of dictating. Select text first and HushFlow rewrites it in place.</small><input id="wake"></label>
+  <div class="set custom-card" id="customCard"><label class="f">Custom instructions<small>How the Custom style should write.</small><textarea id="customTxt" rows="3"></textarea></label></div>
 </section>
 
 <style>
@@ -187,7 +188,7 @@ label.f small{font-weight:400;color:var(--mute);font-size:14px}
 @media(max-width:600px){.row,.add{grid-template-columns:1fr}}
 </style>
 <section class="view" id="v-dict">
-  <div class="head"><h1>Dictionary</h1><p class="mute small" style="margin:0">Names and terms HushFlow should always spell your way.</p></div>
+  <div class="head"><h1>Dictionary</h1><p class="mute small" style="margin:0">Words HushFlow should always spell your way.</p></div>
   <form class="add" id="dictAdd"><input id="dFrom" placeholder="Heard as (e.g. claude code)" required><input id="dTo" placeholder="Write as (e.g. Claude Code)" required><button>Add word</button></form>
   <div class="rows" id="dictRows"></div>
 </section>
@@ -237,7 +238,7 @@ code{font-size:13px;background:var(--plane);padding:2px 6px;border-radius:6px;ov
       <small>Counts audio sent to Groq (free tier: 7,200 s/hour, 28,800 s/day; your plan may differ). The limit is a rolling window, so room frees up as your oldest dictations age out.</small>
     </div>
     <h2>Windows tools</h2>
-    <div class="btnrow"><button id="openDir">Open HushFlow folder</button><button id="micRef">Refresh microphones</button><button id="testPaste">Test paste in 3s</button></div>
+    <div class="btnrow"><button id="openDir">Open HushFlow folder</button><button id="micRef">Refresh microphones</button><button id="testPaste">Test paste in 3s</button><button id="uninst" class="danger">Uninstall HushFlow…</button></div>
     <p class="mute small" style="grid-column:1/-1" id="dirLbl"></p>
     <h2>Diagnostics</h2><pre id="dbg" class="mute small" style="grid-column:1/-1;white-space:pre-wrap;margin:0">Nothing logged yet.</pre>
   </div>
@@ -249,14 +250,15 @@ code{font-size:13px;background:var(--plane);padding:2px 6px;border-radius:6px;ov
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MODE_IC={"clean":"<path d=\"M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z\"/>","email":"<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"m3 7 9 6 9-6\"/>","chat":"<path d=\"M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z\"/>","prompt":"<path d=\"m7 8-4 4 4 4M17 8l4 4-4 4M14 4l-4 16\"/>","notes":"<path d=\"M9 6h11M9 12h11M9 18h11\"/><circle cx=\"4.5\" cy=\"6\" r=\"1\"/><circle cx=\"4.5\" cy=\"12\" r=\"1\"/><circle cx=\"4.5\" cy=\"18\" r=\"1\"/>","custom":"<path d=\"M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6\"/>","raw":"<path d=\"M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z\"/><path d=\"M19 11a7 7 0 0 1-14 0M12 18v3\"/>"};
 const MODES=[
- {id:'clean',n:'Clean',d:'Removes ums and repeats, fixes punctuation. Keeps your words.',p:'Clean up this dictated text: remove filler words (um, uh, like, you know), false starts and repetitions, fix punctuation, capitalization and obvious mis-hearings. Keep the speaker\'s wording, tone and meaning. If the speaker corrects themselves ("no wait, I mean…"), keep only the correction.'},
- {id:'email',n:'Email',d:'Polished, friendly and professional, with paragraphs.',p:'Turn this dictated text into a polished, friendly, professional email body. Use short paragraphs. Keep every fact and request. Do not invent a subject, names or a signature that were not said.'},
- {id:'chat',n:'Chat',d:'Short and casual for Slack, Discord or texts.',p:'Turn this dictated text into a short, casual chat message for Slack or a text. Lowercase is fine, no greeting or sign-off, keep it brief and natural.'},
- {id:'prompt',n:'AI prompt',d:'Clear, structured instructions for Claude Code, Cursor or ChatGPT.',p:'Turn this dictated text into a clear, well-structured prompt for an AI coding assistant. Keep every requirement, file name and technical term exactly. Use short paragraphs or a numbered list of steps where it helps. Do not add requirements that were not said.'},
- {id:'notes',n:'Notes',d:'Bullet points you can scan later.',p:'Turn this dictated text into concise bullet-point notes using "- " bullets. Keep every fact, number, name and action item.'},
- {id:'custom',n:'Custom',d:'Your own instructions, below.',p:''},
- {id:'raw',n:'Raw',d:'Exactly what the engine heard. No AI.',p:''}];
+ {id:'clean',n:'Clean',d:'Polished, your words',p:'Clean up this dictated text: remove filler words (um, uh, like, you know), false starts and repetitions, fix punctuation, capitalization and obvious mis-hearings. Keep the speaker\'s wording, tone and meaning. If the speaker corrects themselves ("no wait, I mean…"), keep only the correction.'},
+ {id:'email',n:'Email',d:'Professional emails',p:'Turn this dictated text into a polished, friendly, professional email body. Use short paragraphs. Keep every fact and request. Do not invent a subject, names or a signature that were not said.'},
+ {id:'chat',n:'Chat',d:'Short and casual',p:'Turn this dictated text into a short, casual chat message for Slack or a text. Lowercase is fine, no greeting or sign-off, keep it brief and natural.'},
+ {id:'prompt',n:'AI prompt',d:'Clear AI instructions',p:'Turn this dictated text into a clear, well-structured prompt for an AI coding assistant. Keep every requirement, file name and technical term exactly. Use short paragraphs or a numbered list of steps where it helps. Do not add requirements that were not said.'},
+ {id:'notes',n:'Notes',d:'Scannable bullets',p:'Turn this dictated text into concise bullet-point notes using "- " bullets. Keep every fact, number, name and action item.'},
+ {id:'custom',n:'Custom',d:'Your own rules',p:''},
+ {id:'raw',n:'Raw',d:'Exactly as spoken',p:''}];
 let D=null,home='',dir='',engineOk=false;
 let st={cfg:{engine:'groq',groqKey:'',localCmd:'whisper-cli -m "%USERPROFILE%\\whisper\\ggml-base.en.bin" -f "{file}" -nt -np',holdKeys:['ControlLeft','AltLeft'],mic:'',mode:'clean',autoPaste:true,aiClean:true,notify:false,custom:'Write like a confident founder: short sentences, no fluff.',wake:'HushFlow',lang:'en',hands:true},hist:[],dict:[{from:'claude code',to:'Claude Code'},{from:'n eight n',to:'n8n'},{from:'go high level',to:'GoHighLevel'}],snips:[{trigger:'my booking link',text:'You can grab a time that works for you here: https://cal.com/your-link'}]};
 let phase='idle',t0=0,rec=null;
@@ -293,13 +295,13 @@ function renderStats(){renderUsage();
 function when(t){const d=new Date(t);return d.toLocaleDateString(undefined,{month:'short',day:'numeric'})+' · '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}
 function entryHTML(h){const m=MODES.find(x=>x.id===h.mode);return `<div class="entry"><p>${esc(h.out)}</p><div class="acts"><button data-copy="${h.t}">Copy</button><button data-del="${h.t}" aria-label="Delete">✕</button></div><div class="meta">${esc(when(h.t))} · ${esc(m?m.n:h.mode)} · ${h.words} words · ${h.secs.toFixed(1)}s</div></div>`}
 function renderRecent(){const r=st.hist.slice(0,4);$('#recent').innerHTML=r.length?r.map(entryHTML).join(''):'<div class="empty">Nothing yet. Your first dictation shows up here.</div>';renderStats()}
-function renderHist(){const q=$('#q').value.toLowerCase();const r=st.hist.filter(h=>!q||h.out.toLowerCase().includes(q)||h.raw.toLowerCase().includes(q));$('#hist').innerHTML=r.length?r.map(entryHTML).join(''):'<div class="empty">'+(q?'No matches.':'No history yet.')+'</div>'}
+function renderHist(){const q=$('#q').value.toLowerCase();const r=st.hist.filter(h=>!q||h.out.toLowerCase().includes(q)||h.raw.toLowerCase().includes(q));$('#hist').innerHTML=r.length?r.map(entryHTML).join(''):'<div class="empty">'+(q?'No matches.':'No dictations yet. Hold your talk key and speak, and everything you say will be saved here.')+'</div>'}
 $('#q').oninput=renderHist;
 document.addEventListener('click',async e=>{const c=e.target.closest('[data-copy]'),d=e.target.closest('[data-del]');
  if(c){const h=st.hist.find(x=>x.t==c.dataset.copy);try{await navigator.clipboard.writeText(h.out);c.textContent='Copied'}catch{c.textContent='Select & copy'}setTimeout(()=>c.textContent='Copy',1400)}
  if(d){st.hist=st.hist.filter(x=>x.t!=d.dataset.del);save();renderRecent();renderHist()}});
 function renderChips(){$('#chips').innerHTML=MODES.map(m=>`<button class="chip" data-mode="${m.id}" aria-pressed="${st.cfg.mode===m.id}">${m.n}</button>`).join('');
- $('#modes').innerHTML=MODES.map(m=>`<button class="mode" data-mode="${m.id}" aria-pressed="${st.cfg.mode===m.id}"><b>${m.n}</b><span>${m.d}</span></button>`).join('')}
+ $('#modes').innerHTML=MODES.map(m=>`<button class="mode" data-mode="${m.id}" aria-pressed="${st.cfg.mode===m.id}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${MODE_IC[m.id]||''}</svg><b>${m.n}</b><span>${m.d}</span></button>`).join('');const cc=document.getElementById('customCard');if(cc)cc.hidden=st.cfg.mode!=='custom'}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b)return;st.cfg.mode=b.dataset.mode;save();renderChips()});
 function renderRows(){
  $('#dictRows').innerHTML=st.dict.map((d,i)=>`<div class="row"><input value="${esc(d.from)}" data-d="${i}" data-k="from"><input value="${esc(d.to)}" data-d="${i}" data-k="to"><button data-dx="${i}">Remove</button></div>`).join('')||'<div class="empty">No words yet.</div>';
@@ -820,6 +822,39 @@ input[type=checkbox]:checked::after{transform:translateX(16px)}
 .nav .guide{margin-top:auto}
 main{margin:0 auto;width:100%;max-width:900px}
 @media(max-width:720px){.side .nav{flex-direction:row}.nav .guide{margin-top:0}}
+
+#v-style .modes{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+#v-style .mode{min-height:0;padding:16px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;border-radius:12px;border:1px solid var(--line);box-shadow:none}
+#v-style .mode svg{margin-bottom:10px;color:var(--mute)}
+#v-style .mode b{font-size:14px;margin:0}
+#v-style .mode span{font-size:12px}
+#v-style .mode:hover{border-color:#cfc9bc}
+#v-style .mode[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+#v-style .mode[aria-pressed=true] svg{color:var(--ink)}
+.sec{font-size:12px!important;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:26px 0 10px}
+.wake-card label.f,.custom-card label.f{border-top:0}
+.custom-card[hidden]{display:none}
+
+/* audit fixes */
+.head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:4px 16px}
+.head h1{grid-column:1}
+.head p{grid-column:1;grid-row:2;text-align:left!important;margin:0!important}
+.head>input,.head>.dd{grid-column:2;grid-row:1/span 2;width:260px!important;max-width:none!important}
+.rows{background:var(--card);border:1px solid var(--line);border-radius:12px;gap:0;margin-top:14px;overflow:hidden}
+.rows:empty{display:none}
+.row{padding:8px 10px;border-top:1px solid var(--line);gap:10px}
+.row:first-child{border-top:0}
+.row input,.row textarea{border-color:transparent;background:none;box-shadow:none}
+.row input:hover,.row textarea:hover{border-color:var(--line)}
+.row input:focus,.row textarea:focus{border-color:#a8a294;background:var(--card)}
+.row button{border:0;background:none;box-shadow:none;color:var(--mute);min-height:32px;font-size:13px}
+.row button:hover{color:#b42318;background:#fef3f2}
+.add{padding:10px;gap:10px}
+.empty{border:1px dashed var(--line);background:var(--card);padding:44px 20px;color:var(--mute);font-size:13px;line-height:1.6}
+.empty::before{content:"";display:block;width:36px;height:36px;margin:0 auto 12px;border-radius:10px;background:var(--plane) url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%236f6c64%27 stroke-width=%271.75%27 stroke-linecap=%27round%27%3E%3Cpath d=%27M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z%27/%3E%3Cpath d=%27M19 11a7 7 0 0 1-14 0M12 18v3%27/%3E%3C/svg%3E") center/18px no-repeat}
+.fgrid{gap:10px}
+.fc{padding:16px 18px;box-shadow:none}
+.fc h3 b{font-variant-numeric:tabular-nums}
 </style>
 <div class="titlebar"></div>
 <style id="dd-css">
@@ -841,6 +876,8 @@ main{margin:0 auto;width:100%;max-width:900px}
 </style>
 <style>.upd{margin:0 4px 10px;padding:12px;border:1px solid var(--line);background:var(--card);border-radius:10px;display:grid;gap:4px;font-size:12px}.upd[hidden]{display:none}.upd b{font-size:13px}.upd span{color:var(--mute)}.upd button{margin-top:6px;min-height:30px;font-size:13px;background:var(--ink);color:#fff;border-color:var(--ink)}</style>
 <script>(()=>{const u=window.hushflow&&window.hushflow.update;if(!u)return;const box=document.getElementById('upd'),t=document.getElementById('updT'),s=document.getElementById('updS'),b=document.getElementById('updB');b.onclick=()=>u.install();u.on((st,v)=>{if(st==='progress'){box.hidden=false;t.textContent='Downloading update';s.textContent=v+'%';b.hidden=true}else if(st==='ready'){box.hidden=false;t.textContent='Update ready';s.textContent='Version '+v+' installs on restart.';b.hidden=false}})})();</script>
+<style>.danger{color:#b42318}.danger:hover{border-color:#f1c4bd;background:#fef3f2}</style>
+<script>(()=>{const b=document.getElementById('uninst');if(!b)return;if(!(window.hushflow&&window.hushflow.uninstall)){b.hidden=true;return}b.onclick=()=>{if(confirm('Uninstall HushFlow from this PC? You can choose to keep your history and settings in the next step.'))window.hushflow.uninstall()}})();</script>
 <script id="dd-js">
 (()=>{const chev='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
 check='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
