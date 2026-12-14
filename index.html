@@ -103,7 +103,7 @@ main{padding:clamp(20px,3vw,40px);max-width:1040px;width:100%}
       <div class="state" id="state">Ready to listen</div>
       <div class="wave"><canvas id="wave"></canvas></div>
       <div class="live" id="live">Hold your talk key, speak, let go. Clean text lands wherever your cursor is.</div>
-      <div class="chips" id="chips"></div>
+      <div class="homerow"><div class="hgrp"><small>Style</small><div class="chips" id="chips"></div></div><div class="hgrp msel"><small>Model</small><div class="chips mseg" id="mseg" role="radiogroup" aria-label="Transcription model"></div><select hidden data-nodd id="gmodel" aria-label="Transcription model"><option value="whisper-large-v3-turbo">whisper-large-v3-turbo</option><option value="whisper-large-v3">whisper-large-v3</option></select></div></div>
     </div>
   </div>
   <div class="usage" id="usage">
@@ -267,7 +267,7 @@ const MODES=[
  {id:'custom',n:'Custom',d:'Your own rules',p:''},
  {id:'raw',n:'Raw',d:'Exactly as spoken',p:''}];
 let D=null,home='',dir='',engineOk=false;
-let st={cfg:{engine:'groq',groqKey:'',localCmd:'whisper-cli -m "%USERPROFILE%\\whisper\\ggml-base.en.bin" -f "{file}" -nt -np',holdKeys:['ControlLeft','AltLeft'],mic:'',mode:'clean',autoPaste:true,aiClean:true,notify:false,custom:'Write like a confident founder: short sentences, no fluff.',wake:'HushFlow',lang:'en',hands:true},hist:[],dict:[{from:'claude code',to:'Claude Code'},{from:'n eight n',to:'n8n'},{from:'go high level',to:'GoHighLevel'}],snips:[{trigger:'my booking link',text:'You can grab a time that works for you here: https://cal.com/your-link'}]};
+let st={cfg:{engine:'groq',groqKey:'',gmodel:'whisper-large-v3-turbo',localCmd:'whisper-cli -m "%USERPROFILE%\\whisper\\ggml-base.en.bin" -f "{file}" -nt -np',holdKeys:['ControlLeft','AltLeft'],mic:'',mode:'clean',autoPaste:true,aiClean:true,notify:false,custom:'Write like a confident founder: short sentences, no fluff.',wake:'HushFlow',lang:'en',hands:true},hist:[],dict:[{from:'claude code',to:'Claude Code'},{from:'n eight n',to:'n8n'},{from:'go high level',to:'GoHighLevel'}],snips:[{trigger:'my booking link',text:'You can grab a time that works for you here: https://cal.com/your-link'}]};
 let phase='idle',t0=0,rec=null;
 
 /* ---------- storage ---------- */
@@ -318,9 +318,9 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-dx]'),b=e.
 $('#dictAdd').onsubmit=e=>{e.preventDefault();st.dict.unshift({from:$('#dFrom').value.trim(),to:$('#dTo').value.trim()});$('#dFrom').value=$('#dTo').value='';save();renderRows()};
 $('#snipAdd').onsubmit=e=>{e.preventDefault();st.snips.unshift({trigger:$('#sTrig').value.trim(),text:$('#sText').value});$('#sTrig').value=$('#sText').value='';save();renderRows()};
 function bindSettings(){const c=st.cfg;
- for(const k of ['engine','groqKey','localCmd','lang','wake'])$('#'+k).value=c[k];
+ for(const k of ['engine','groqKey','gmodel','localCmd','lang','wake'])$('#'+k).value=c[k];
  $('#customTxt').value=c.custom;$('#autoPaste').checked=c.autoPaste;$('#aiClean').checked=c.aiClean;$('#notify').checked=c.notify;$('#hands').checked=c.hands!==false;$('#wakeEx').textContent=c.wake;
- for(const k of ['engine','groqKey','localCmd','lang','wake'])$('#'+k).onchange=()=>{c[k]=$('#'+k).value.trim();save();$('#wakeEx').textContent=c.wake;status()};
+ for(const k of ['engine','groqKey','gmodel','localCmd','lang','wake'])$('#'+k).onchange=()=>{c[k]=$('#'+k).value.trim();save();$('#wakeEx').textContent=c.wake;status()};
  
  $('#customTxt').onchange=()=>{c.custom=$('#customTxt').value;save()};
  for(const k of ['autoPaste','aiClean','notify'])$('#'+k).onchange=()=>{c[k]=$('#'+k).checked;save()};$('#hands').onchange=()=>{c.hands=$('#hands').checked;save();startWatcher()}
@@ -632,7 +632,7 @@ const wp=p=>p.replace(/\//g,'\\');
 async function transcribe(wav){const c=st.cfg;let f=wav.path;if(!f){f=dir+'/rec.wav';await D.fs.writeFile(f,wav.bytes)}
  if(c.engine==='groq'){const hint=st.dict.map(d=>d.to).join(', ').replace(/[^\w ,.\-]/g,'').slice(0,400);
   const lang=c.lang!=='auto'?` -F "language=${c.lang}"`:'';
-  const cmd=`curl -s -S -X POST https://api.groq.com/openai/v1/audio/transcriptions -H "Authorization: Bearer ${c.groqKey}" -F "model=whisper-large-v3-turbo" -F "response_format=text"${lang} -F "prompt=${hint}" -F "file=@${wp(f)}"`;
+  const cmd=`curl -s -S -X POST https://api.groq.com/openai/v1/audio/transcriptions -H "Authorization: Bearer ${c.groqKey}" -F "model=${c.gmodel||'whisper-large-v3-turbo'}" -F "response_format=text"${lang} -F "prompt=${hint}" -F "file=@${wp(f)}"`;
   const r=await D.childProcess.exec(cmd,{timeout:60000});const out=r.stdout.trim();
   if(r.code!==0||out.startsWith('{"error"'))throw new Error((out||r.stderr).slice(0,200)||'Groq request failed');return out}
  const r=await D.childProcess.exec(c.localCmd.split('{file}').join(wp(f)),{timeout:180000});
@@ -911,6 +911,12 @@ button.primary:disabled{opacity:.6}
 
 #dirLbl{display:none}
 textarea{resize:none!important}
+
+.homerow{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:4px;padding-top:14px;border-top:1px solid var(--line)}
+.hgrp{display:grid;gap:6px}
+.hgrp>small{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.msel select,.msel .dd{display:none!important}
+.mseg button{font-family:"Cascadia Code",Consolas,ui-monospace,monospace;font-size:12px}
 </style>
 <div class="titlebar"></div>
 <style id="dd-css">
@@ -970,6 +976,7 @@ btn.onclick=async e=>{e.preventDefault();const k=inp.value.trim();inp.value=k;
  catch(_){show('Saved ✓','ok')}
  btn.disabled=false;btn.textContent='Save'};})();</script>
 <script>(()=>{const fit=t=>{t.style.height='auto';t.style.height=Math.min(t.scrollHeight+2,260)+'px';t.style.overflowY=t.scrollHeight>258?'auto':'hidden'};document.addEventListener('input',e=>{if(e.target.tagName==='TEXTAREA')fit(e.target)});const all=()=>document.querySelectorAll('textarea').forEach(t=>{if(t.offsetParent)fit(t)});new MutationObserver(all).observe(document.body,{attributes:true,subtree:true,attributeFilter:['class','hidden']});setTimeout(all,300)})();</script>
+<script>(()=>{const s=document.getElementById("gmodel"),g=document.getElementById("mseg");if(!s||!g)return;const draw=()=>{g.innerHTML="";for(const o of s.options){const b=document.createElement("button");b.type="button";b.textContent=o.value;b.setAttribute("role","radio");b.setAttribute("aria-pressed",String(o.value===s.value));b.setAttribute("aria-checked",String(o.value===s.value));b.onclick=()=>{s.value=o.value;s.dispatchEvent(new Event("change",{bubbles:true}));draw()};g.appendChild(b)}};draw();setTimeout(draw,400);s.addEventListener("change",draw)})();</script>
 <script id="dd-js">
 (()=>{const chev='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
 check='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
