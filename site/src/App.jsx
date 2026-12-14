@@ -28,7 +28,7 @@ function Nav() {
   return (
     <>
       <div className="announce">
-        HushFlow 1.1 is here — faster cleanup, hands-free mode. <a href={DL}>Download free →</a>
+        HushFlow 1.2 is here: a cleaner app and automatic updates. <a href={DL}>Download free →</a>
       </div>
       <header className={'nav' + (solid ? ' solid' : '')}>
         <div className="nav-in">
