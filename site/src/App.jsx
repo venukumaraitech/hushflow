@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { motion, AnimatePresence, MotionConfig } from 'framer-motion'
 import { AllFeatures, Compare, Credit } from './Extra.jsx'
 
-const DL = 'https://github.com/venukumaraitech/hushflow/releases/latest'
+const DL = 'https://github.com/venukumaraitech/hushflow/releases/latest/download/HushFlow-Setup.exe'
 const BASE = import.meta.env.BASE_URL
 
 const up = {
