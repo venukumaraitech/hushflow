@@ -8,6 +8,11 @@ ipc.on('proc', (_, id, ch, v) => {
   if (ch === 'exit') handlers.delete(id);
 });
 window.hushflow = {
+  update: {
+    on: f => ipc.on('update', (_, s, v) => f(s, v)),
+    check: () => inv('update.check'),
+    install: () => inv('update.install')
+  },
   fs: {
     readFile: (p, e) => inv('fs.readFile', p, e),
     writeFile: (p, d, e) => inv('fs.writeFile', p, d, e),
