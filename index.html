@@ -56,7 +56,8 @@ main{padding:clamp(20px,3vw,40px);max-width:1040px;width:100%}
     <button data-v="dict"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><span>Dictionary</span></button>
     <button data-v="snips"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span>Snippets</span></button>
     <button data-v="settings"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg><span>Settings</span></button>
-    <button data-v="features" class="guide"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg><span>Guide</span></button>
+    <button data-v="updates" class="guide"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>Updates<i class="ndot" hidden></i></button>
+    <button data-v="features"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg><span>Guide</span></button>
   </nav>
   <div class="upd" id="upd" hidden><b id="updT">Update ready</b><span id="updS">Restart to install.</span><button id="updB">Restart now</button></div>
   <div class="foot"><div><span class="dot" id="engDot"></span><span id="engLbl">Checking…</span></div><div class="mute" id="keyLbl"></div></div>
@@ -131,6 +132,12 @@ main{padding:clamp(20px,3vw,40px);max-width:1040px;width:100%}
 .head h1{font-size:clamp(28px,4vw,40px)}
 @media(max-width:600px){.entry{grid-template-columns:1fr}}
 </style>
+<section class="view" id="v-updates">
+<h1>Updates</h1>
+<div class="ucard"><div class="urow"><div><small>Installed version</small><b id="uVer">…</b></div><span class="ulogo brand"><i></i></span></div>
+<div class="ustat"><b id="uState">HushFlow keeps itself up to date.</b><span id="uSub">New versions download in the background and install when you’re not dictating.</span><div class="ubar" id="uBar" hidden><i id="uFill"></i></div></div>
+<div class="uact"><button id="uCheck">Check for updates</button><button id="uInstall" class="primary" hidden>Restart and update</button><a href="#" id="uNotes">What’s new</a></div></div>
+</section>
 <section class="view" id="v-features">
   <div class="head"><h1>Guide</h1><p class="mute small" style="margin:0">Everything HushFlow can do.</p></div>
   <style>
@@ -249,7 +256,7 @@ code{font-size:13px;background:var(--plane);padding:2px 6px;border-radius:6px;ov
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-window.HF={get st(){return st},save:()=>save(),status:()=>status()};
+window.HF={get busy(){return phase!=="idle"},get st(){return st},save:()=>save(),status:()=>status()};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MODE_IC={"clean":"<path d=\"M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z\"/>","email":"<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"m3 7 9 6 9-6\"/>","chat":"<path d=\"M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z\"/>","prompt":"<path d=\"m7 8-4 4 4 4M17 8l4 4-4 4M14 4l-4 16\"/>","notes":"<path d=\"M9 6h11M9 12h11M9 18h11\"/><circle cx=\"4.5\" cy=\"6\" r=\"1\"/><circle cx=\"4.5\" cy=\"12\" r=\"1\"/><circle cx=\"4.5\" cy=\"18\" r=\"1\"/>","custom":"<path d=\"M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6\"/>","raw":"<path d=\"M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z\"/><path d=\"M19 11a7 7 0 0 1-14 0M12 18v3\"/>"};
 const MODES=[
@@ -889,6 +896,15 @@ button.primary:disabled{opacity:.6}
 .chip:hover{background:none}
 .chip[aria-pressed=true]:hover{background:var(--card)}
 .mode:hover{background:var(--card)}
+
+.side{position:sticky;top:0;height:100vh;overflow-y:auto}
+.ndot{width:7px;height:7px;border-radius:50%;background:var(--acc);margin-left:auto}.ndot[hidden]{display:none}
+.ucard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;display:grid;gap:18px;max-width:560px}
+.urow{display:flex;justify-content:space-between;align-items:center}.urow small{display:block;color:var(--mute);font-size:12px}.urow b{font-size:22px;font-weight:600;letter-spacing:-.01em}.ulogo{margin:0;padding:0}.ulogo i{width:36px;height:36px}
+.ustat{display:grid;gap:4px;padding:14px;border-radius:10px;background:var(--plane)}.ustat span{color:var(--mute);font-size:13px}
+.ubar{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:6px}.ubar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}.ubar[hidden]{display:none}
+.uact{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.uact a{margin-left:auto;font-size:13px;color:var(--ink)}
+@media(max-width:720px){.side{position:static;height:auto}}
 </style>
 <div class="titlebar"></div>
 <style id="dd-css">
@@ -909,7 +925,25 @@ button.primary:disabled{opacity:.6}
 .dd-opt[aria-selected=true] svg{visibility:visible}
 </style>
 <style>.upd{margin:0 4px 10px;padding:12px;border:1px solid var(--line);background:var(--card);border-radius:10px;display:grid;gap:4px;font-size:12px}.upd[hidden]{display:none}.upd b{font-size:13px}.upd span{color:var(--mute)}.upd button{margin-top:6px;min-height:30px;font-size:13px;background:var(--ink);color:#fff;border-color:var(--ink)}</style>
-<script>(()=>{const u=window.hushflow&&window.hushflow.update;if(!u)return;const box=document.getElementById('upd'),t=document.getElementById('updT'),s=document.getElementById('updS'),b=document.getElementById('updB');b.onclick=()=>u.install();u.on((st,v)=>{if(st==='progress'){box.hidden=false;t.textContent='Downloading update';s.textContent=v+'%';b.hidden=true}else if(st==='ready'){box.hidden=false;t.textContent='Update ready';s.textContent='Version '+v+' installs on restart.';b.hidden=false}})})();</script>
+<script>(()=>{const H=window.hushflow,u=H&&H.update,$=id=>document.getElementById(id);
+const ver=$('uVer'),stt=$('uState'),sub=$('uSub'),chk=$('uCheck'),ins=$('uInstall'),bar=$('uBar'),fill=$('uFill'),dot=document.querySelector('#nav [data-v=updates] .ndot');
+const box=$('upd'),t=$('updT'),s=$('updS'),b=$('updB');
+const set=(a,c,p)=>{stt.textContent=a;sub.textContent=c||'';bar.hidden=p==null;if(p!=null)fill.style.width=p+'%'};
+if(!H){ver.textContent='—';set('Updates work in the installed app.');chk.disabled=true;return}
+H.version&&H.version().then(v=>{ver.textContent=v}).catch(()=>{});
+if(!u){set('Updated by the Microsoft Store.','Store installs get updates automatically.');chk.hidden=true;return}
+const ready=v=>{set('Version '+v+' is ready','It installs by itself the next time HushFlow is closed to the tray. Or install it now.');ins.hidden=false;chk.hidden=true;dot.hidden=false;box.hidden=false;t.textContent='Update ready';s.textContent='Version '+v;b.hidden=false};
+$('uNotes').onclick=e=>{e.preventDefault();const L='https://github.com/venukumaraitech/hushflow/releases';H?H.childProcess.exec('start "" '+L):window.open(L)};
+b.onclick=ins.onclick=()=>{ins.disabled=true;ins.textContent='Restarting…';u.install()};
+chk.onclick=()=>{chk.disabled=true;set('Checking for updates…');u.check().finally(()=>{chk.disabled=false})};
+u.on((st,v)=>{
+ if(st==='checking')set('Checking for updates…');
+ else if(st==='latest')set('You’re up to date','HushFlow checks for new versions every few hours.');
+ else if(st==='available')set('Downloading version '+v+'…','',0);
+ else if(st==='progress'){set('Downloading update…',v+'%',v);box.hidden=false;t.textContent='Downloading update';s.textContent=v+'%';b.hidden=true}
+ else if(st==='ready')ready(v);
+ else if(st==='error')set('Couldn’t check for updates','Check your internet connection and try again.');
+});})();</script>
 <style>.danger{color:#b42318}.danger:hover{border-color:#f1c4bd;background:#fef3f2}</style>
 <script>(()=>{const b=document.getElementById('uninst');if(!b)return;if(!(window.hushflow&&window.hushflow.uninstall)){b.hidden=true;return}b.onclick=()=>{if(confirm('Uninstall HushFlow from this PC? You can choose to keep your history and settings in the next step.'))window.hushflow.uninstall()}})();</script>
 <script>(()=>{const inp=document.getElementById('groqKey'),btn=document.getElementById('keySave'),msg=document.getElementById('keyMsg'),eye=document.getElementById('keyEye'),lnk=document.getElementById('groqLink');if(!inp||!btn)return;
