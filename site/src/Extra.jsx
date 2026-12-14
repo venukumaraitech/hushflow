@@ -8,20 +8,70 @@ const up = {
 }
 
 const FEATURES = [
-  ['Push-to-talk anywhere', 'Hold Ctrl + Alt in any Windows app (browser, Office, Slack, VS Code) and the text appears at your cursor.'],
-  ['Auto-paste', 'Finished text is pasted for you. Turn it off to just copy it to the clipboard.'],
-  ['Writing modes', 'Clean, verbatim, formal, casual or bullet points: choose how your words come out.'],
-  ['Custom style', 'Describe your voice once (“short sentences, no fluff”) and every dictation follows it.'],
-  ['Personal dictionary', 'Fixes names, brands and jargon automatically: “n eight n” becomes n8n.'],
-  ['Voice snippets', 'Say a trigger phrase to paste a saved block of text, like links, signatures or replies.'],
-  ['Command mode', 'Select text and say an instruction to rewrite, shorten, translate or reformat it.'],
-  ['Hands-free wake word', 'Say “HushFlow” and keep talking without holding any keys.'],
-  ['Local Whisper engine', 'Run whisper.cpp on your own PC for fully offline dictation.'],
-  ['100+ languages', 'Dictate in English, Hindi, Telugu, Spanish, French and more.'],
-  ['History & stats', 'Search everything you have dictated and see words written, time saved and speaking speed.'],
-  ['Usage meter', 'See how much of your free Groq quota you have used this hour and today.'],
-  ['Custom hotkey & mic', 'Choose any key combination and any microphone.'],
-  ['Tray app', 'Lives quietly in your system tray, ready whenever you are.'],
+  [
+    "Hold to talk",
+    "Hold your talk key, speak, let go. The text pastes wherever your cursor is blinking, in any app."
+  ],
+  [
+    "Hands-free",
+    "For long dictation, double-tap the talk key to lock recording on. Tap once more to stop."
+  ],
+  [
+    "Auto clean-up",
+    "Removes ums and false starts, and adds punctuation and capital letters."
+  ],
+  [
+    "Backtrack",
+    "Change your mind mid-sentence (“Friday, no wait, Monday”) and only the correction is kept."
+  ],
+  [
+    "Smart lists",
+    "Say numbers or “first, second” and get a properly numbered list."
+  ],
+  [
+    "Voice commands",
+    "Say “new line” or “new paragraph” for breaks. End with “press enter” to send right after pasting."
+  ],
+  [
+    "Command Mode",
+    "Select text in any app, hold your key and say “Hey HushFlow” plus an instruction to rewrite it. With nothing selected, it writes new text."
+  ],
+  [
+    "Styles",
+    "Choose how it writes: Clean, Email, Chat, AI prompt, Notes, Raw, or your own Custom style."
+  ],
+  [
+    "Dictionary",
+    "Teach it names, brands and jargon so they are always spelled your way."
+  ],
+  [
+    "Snippets",
+    "Say a short phrase and paste the full text, like a booking link or an intro."
+  ],
+  [
+    "Any language",
+    "Pick a language or use Auto-detect, and HushFlow follows what you speak."
+  ],
+  [
+    "Pick your mic",
+    "Choose which microphone it listens to, like a headset or a desk mic."
+  ],
+  [
+    "Usage bar",
+    "See how much of your free Groq audio you used this hour and today, and when it frees up."
+  ],
+  [
+    "History & stats",
+    "Search everything you dictated and see words this week, speaking speed and time saved."
+  ],
+  [
+    "Offline engine",
+    "Switch to local Whisper (whisper.cpp) and nothing ever leaves your PC."
+  ],
+  [
+    "Paste your way",
+    "Auto-paste into the active app, or just copy. Optional notification when text lands."
+  ]
 ]
 
 export function AllFeatures() {
@@ -29,7 +79,7 @@ export function AllFeatures() {
     <section className="allf">
       <motion.div {...up} className="center">
         <p className="eyebrow">Everything included</p>
-        <h2>Every feature. <em>No paywall.</em></h2>
+        <h2>16 features. <em>No paywall.</em></h2>
       </motion.div>
       <div className="flist">
         {FEATURES.map(([t, d]) => (
@@ -62,7 +112,7 @@ export function Compare() {
       </motion.div>
       <motion.div className="hours" {...up}>
         <div><b>8 hrs</b><span>free audio per day</span></div>
-        <div><b>100+</b><span>languages</span></div>
+        <div><b>16</b><span>features, all free</span></div>
         <div><b>70k+</b><span>words a day</span></div>
         <div><b>₹0</b><span>per month</span></div>
       </motion.div>
