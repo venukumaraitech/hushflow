@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { motion, AnimatePresence, MotionConfig } from 'framer-motion'
-import { AllFeatures, Compare, Credit } from './Extra.jsx'
+import { Showcase, AppTour, Everything, Compare, Credit } from './Extra.jsx'
 
 const DL = 'https://github.com/venukumaraitech/hushflow/releases/latest/download/HushFlow-Setup.exe'
 const BASE = import.meta.env.BASE_URL
@@ -38,7 +38,7 @@ function Nav() {
           <nav className="links">
             <a href="#how">How it works</a>
             <a href="#features">Features</a>
-            <a href="#privacy">Privacy</a>
+            <a href="#tour">The app</a>
             <a href="#compare">Compare</a>
             <a href="#faq">FAQ</a>
           </nav>
@@ -110,7 +110,7 @@ function Hero() {
         Don’t type,<br /><em>just speak.</em>
       </motion.h1>
       <motion.p className="sub" {...up} transition={{ ...up.transition, delay: 0.1 }}>
-        The voice-to-text app that turns your rambling into clear, polished writing — in every app on your PC.
+        Talk naturally and HushFlow types clean, polished text for you, in any app on your PC.
       </motion.p>
       <motion.div {...up} transition={{ ...up.transition, delay: 0.15 }}>
         <a className="btn dark lg" href={DL}><WinIcon /> Download for Windows</a>
@@ -141,7 +141,7 @@ function Speed() {
     <section className="speed">
       <motion.div {...up} className="speed-head">
         <h2>4× faster <em>than typing.</em></h2>
-        <p>Most people speak around 150 words a minute and type around 40. HushFlow lets you write at the speed you think — emails, docs, prompts and code comments.</p>
+        <p>You talk about four times faster than you type. HushFlow lets you write emails, messages and notes at the speed you talk.</p>
       </motion.div>
       <div className="race">
         {[['Keyboard', 45, 'kb'], ['HushFlow', 180, 'hf']].map(([l, w, c]) => (
@@ -159,7 +159,7 @@ function Speed() {
 
 function How() {
   const steps = [
-    ['Hold', 'Press and hold Ctrl + Alt in any app. A small flow bar appears so you know it’s listening.'],
+    ['Hold', 'Press and hold Ctrl + Alt in any app. A small HushFlow bar shows it’s listening.'],
     ['Speak', 'Talk like you would to a friend. Pause, say “um”, change your mind halfway — it’s fine.'],
     ['Release', 'Let go. Clean, punctuated text is pasted right where your cursor was.'],
   ]
@@ -172,39 +172,6 @@ function How() {
             <span className="step-n">0{i + 1}</span>
             <h3>{t}</h3>
             <p>{d}</p>
-          </motion.div>
-        ))}
-      </div>
-    </section>
-  )
-}
-
-function Features() {
-  const f = [
-    ['AI auto-edits', 'Filler words, repeats and false starts disappear. Lists become lists. Your voice stays yours.', 'big'],
-    ['Personal dictionary', 'Teach it names, brands and jargon once — it spells them right forever.'],
-    ['Snippets', 'Say “my booking link” and paste the full text. Your shortcuts, spoken.'],
-    ['Command Mode', 'Select text, hold your key and say “Hey HushFlow, make this friendlier”. It’s rewritten in place.'],
-    ['Backtrack & smart lists', 'Say “no wait” and only the correction stays. Say “first, second” and get a numbered list.'],
-    ['Hands-free', 'Double-tap the talk key to lock recording on, then dictate long emails while you walk around the room.', 'big'],
-  ]
-  return (
-    <section id="features" className="features">
-      <motion.div {...up} className="center">
-        <p className="eyebrow">Features</p>
-        <h2>Writes the way <em>you meant it.</em></h2>
-      </motion.div>
-      <div className="grid">
-        {f.map(([t, d, big], i) => (
-          <motion.div key={t} className={'card' + (big ? ' big' : '')} {...up} transition={{ ...up.transition, delay: (i % 3) * 0.06 }}>
-            <h3>{t}</h3>
-            <p>{d}</p>
-            {t === 'AI auto-edits' && (
-              <div className="ba">
-                <div><small>You said</small>“so um we should ship friday no wait thursday and uh loop in sarah”</div>
-                <div className="after"><small>HushFlow wrote</small>We should ship Thursday and loop in Sarah.</div>
-              </div>
-            )}
           </motion.div>
         ))}
       </div>
@@ -279,12 +246,13 @@ export default function App() {
       <main>
         <Hero />
         <Marquee />
-        <Speed />
         <How />
-        <Features />
-        <AllFeatures />
+        <Showcase />
+        <AppTour />
+        <Speed />
         <Compare />
         <Privacy />
+        <Everything />
         <FAQ />
         <Credit />
         <CTA />
@@ -295,7 +263,7 @@ export default function App() {
           <div>
             <a href={BASE + 'privacy.html'}>Privacy</a>
             <a href="https://github.com/venukumaraitech/hushflow">GitHub</a>
-            <span>© 2026 HushFlow · Built by <a href="https://github.com/venukumaraitech">Venu Kumar</a></span>
+            <span>© 2026 HushFlow · Made by <a href="https://www.instagram.com/itsvenukumar" target="_blank" rel="noreferrer">Venu Kumar Mutyala</a></span>
           </div>
         </div>
       </footer>
