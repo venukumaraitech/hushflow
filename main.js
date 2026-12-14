@@ -64,6 +64,13 @@ ipcMain.handle('fs.mkdir', async (_, p, o) => { await fs.promises.mkdir(norm(p),
 ipcMain.handle('fs.rm', async (_, p, o) => { await fs.promises.rm(norm(p), { force: true, ...(o || {}) }); return true; });
 ipcMain.handle('os.homedir', () => os.homedir());
 ipcMain.handle('shell.openPath', async (_, p) => { const r = await shell.openPath(norm(p)); if (r) throw new Error(r); return true; });
+ipcMain.handle('app.uninstall', async () => {
+  if (process.windowsStore || !app.isPackaged) { await shell.openExternal('ms-settings:appsfeatures'); return true; }
+  const u = path.join(path.dirname(process.execPath), 'Uninstall ' + app.getName() + '.exe');
+  if (!fs.existsSync(u)) { await shell.openExternal('ms-settings:appsfeatures'); return true; }
+  cp.spawn(u, [], { detached: true, stdio: 'ignore' }).unref();
+  quitting = true; app.quit(); return true;
+});
 ipcMain.handle('win.show', () => { show(); return true; });
 ipcMain.handle('exec', (_, cmd, o) => new Promise(res => {
   cp.exec(cmd, { timeout: (o && o.timeout) || 60000, windowsHide: true, maxBuffer: 64 * 1024 * 1024 }, (err, stdout, stderr) => {
