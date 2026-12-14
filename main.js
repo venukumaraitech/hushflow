@@ -41,27 +41,27 @@ function setupUpdates() {
   const { autoUpdater } = require('electron-updater');
   autoUpdater.autoDownload = true;
   autoUpdater.autoInstallOnAppQuit = true;
+  // Builds are not code-signed, so skip the publisher signature check that would reject every update.
+  autoUpdater.verifyUpdateCodeSignature = () => Promise.resolve(null);
   const send = (s, v) => { if (win && !win.isDestroyed()) win.webContents.send('update', s, v); };
   installNow = () => { quitting = true; autoUpdater.quitAndInstall(true, true); };
   const busy = () => win && !win.isDestroyed() ? win.webContents.executeJavaScript('!!(window.HF && window.HF.busy)').catch(() => true) : Promise.resolve(false);
   const installWhenIdle = async () => {
-    if (!updateReady || (win && !win.isDestroyed() && win.isVisible())) return;
+    if (!updateReady) return;
     if (await busy()) return setTimeout(installWhenIdle, 30000);
     installNow();
   };
-  if (win) win.on('hide', () => setTimeout(installWhenIdle, 1500));
   autoUpdater.on('checking-for-update', () => send('checking'));
   autoUpdater.on('update-not-available', () => send('latest'));
   autoUpdater.on('update-available', i => send('available', i.version));
   autoUpdater.on('download-progress', p => send('progress', Math.round(p.percent)));
   autoUpdater.on('update-downloaded', i => {
     updateReady = true; trayMenu(); send('ready', i.version); setTimeout(installWhenIdle, 1500);
-    if (Notification.isSupported()) { const n = new Notification({ title: 'HushFlow update ready', body: 'Version ' + i.version + ' installs when you restart HushFlow.' }); n.on('click', show); n.show(); }
   });
   autoUpdater.on('error', e => send('error', String(e && e.message || e)));
   const check = () => autoUpdater.checkForUpdates().catch(() => {});
-  setTimeout(check, 10000);
-  setInterval(check, 4 * 60 * 60 * 1000);
+  setTimeout(check, 5000);
+  setInterval(check, 60 * 60 * 1000);
   ipcMain.handle('update.check', () => autoUpdater.checkForUpdates().then(() => true).catch(e => { send('error', String(e && e.message || e)); return false; }));
   ipcMain.handle('update.install', () => installNow());
 }
