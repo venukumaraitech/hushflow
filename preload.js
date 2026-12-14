@@ -10,6 +10,7 @@ ipc.on('proc', (_, id, ch, v) => {
 window.hushflow = {
   uninstall: () => inv('app.uninstall'),
   version: () => inv('app.version'),
+  restart: () => inv('app.restart'),
   update: {
     on: f => ipc.on('update', (_, s, v) => f(s, v)),
     check: () => inv('update.check'),
