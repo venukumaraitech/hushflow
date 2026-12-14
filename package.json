@@ -1,7 +1,7 @@
 {
   "name": "hushflow",
   "productName": "HushFlow",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Voice dictation for Windows. Hold a key, speak, release — clean text pastes at your cursor.",
   "main": "main.js",
   "author": "HushFlow",
@@ -51,10 +51,21 @@
       "languages": [
         "en-US"
       ]
-    }
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "venukumaraitech",
+        "repo": "hushflow",
+        "releaseType": "release"
+      }
+    ]
   },
   "devDependencies": {
     "electron": "^33.0.0",
     "electron-builder": "^25.1.8"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
   }
 }
