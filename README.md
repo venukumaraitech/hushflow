@@ -23,7 +23,10 @@ Closing the window keeps HushFlow running in the system tray. Right-click the tr
 
 ## Privacy
 
-HushFlow runs on your PC. Audio is sent to Groq only to be transcribed, using your own key.
+HushFlow has no accounts, no analytics and no servers of its own. Your settings, history and dictionary stay on your PC.
+
+- **Groq Cloud (default):** your recording, and the text for AI clean-up and Command Mode, go straight from your PC to Groq using your own API key.
+- **Local Whisper (optional, offline):** HushFlow runs speech-to-text on your PC instead, using `whisper-cli` from [whisper.cpp](https://github.com/ggml-org/whisper.cpp) by default. You install whisper.cpp and download a model yourself, then pick Local Whisper in Settings. In this mode nothing is sent to Groq, and AI clean-up and Command Mode are turned off.
 
 ## Build it yourself
 
@@ -32,3 +35,7 @@ npm install
 npm start          # run
 npm run dist       # build (run on Windows)
 ```
+
+## License
+
+MIT. See [LICENSE](LICENSE).
